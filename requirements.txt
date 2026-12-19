@@ -1,19 +1,16 @@
-# Classroom Scheduler - Python Dependencies
+# University Timetabling Optimizer - Python Dependencies
 # Install with: pip install -r requirements.txt
 
-# Core dependencies
+# Core optimization & data stack
 pulp>=2.7.0
 pandas>=2.0.0
 numpy>=1.24.0
-
-# Excel export support
 openpyxl>=3.1.2
 
-# HiGHS solver (faster MIP solver, optional but recommended)
+# Recommended solvers
 highspy>=1.5.0
-
-# OR-Tools CP-SAT solver (fast constraint programming solver)
 ortools>=9.8
 
-#python -m pip install -r requirements.txt
-#pip install -r requirements.txt
+# Plotting (benchmark figure generation)
+matplotlib>=3.7.0
+seaborn>=0.12.0
