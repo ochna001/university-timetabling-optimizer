@@ -1,81 +1,68 @@
-# Classroom Scheduler Optimization System - User Guide
+# University Timetabling Optimizer
 
-This application optimizes university classroom scheduling using a mixed-integer linear programming (MILP) and constraint programming (CP) approach. It features a graphical user interface (GUI) that allows users to load data, configure solvers, run simulations, and visualize results.
+A Python classroom scheduling optimizer comparing **OR-Tools CP-SAT**, **HiGHS**, and **PuLP CBC** across a real university IT/IS dataset (18 blocks, 50 courses), complete with a Tkinter GUI (`scheduler_gui_v3.py`), CSV/Excel schedule exports, and a conflict-verification script.
 
-## 📋 Prerequisites
+---
 
-- **Python 3.10 or higher**
-- **Pip** (Python package manager)
+## Solver Benchmarks
 
-## ⚙️ Setup
+![Solve Time Comparison across sequential and global solver configurations](docs/figures/fig_solver_time.png)
 
-1.  **Install Dependencies**
-    Open a terminal/command prompt in this folder and run:
-    ```bash
-    pip install -r requirements.txt
-    pip install matplotlib seaborn
-    ```
-    *(Note: `highspy` is included in requirements.txt for the HiGHS solver)*
+![Room Utilization Comparison vs Benchmarks](docs/figures/fig_utilization.png)
 
-## 🚀 How to Run
+### Committed 1st-Semester Output Verification
 
-1.  **Start the GUI**
-    Run the following command in your terminal:
-    ```bash
-    python scheduler_gui_v3.py
-    ```
+| Solver Run (`results/`) | Scheduled Rows | Room Overlaps | Block Overlaps |
+|---|---:|---:|---:|
+| `Output_Sem1_full_OR_TOOLS_CP_SAT_CPSAT_600s_5pct_20251205_064954` | 239 | 0 | 0 |
+| `Output_Sem1_full_HiGHS_CMD_SeqProg_600s_5pct_20251205_064639` | 329 | 0 | 0 |
+| `Output_Sem1_full_PULP_CBC_CMD_SeqProg_600s_5pct_20251205_061400` | 329 | 0 | 0 |
 
-## 📖 Usage Instructions
+*(Note: HiGHS/CBC sequential runs expand component sessions into per-day rows; CP-SAT merges day strings such as `MW`/`TTh` where applicable. All three pass zero overlap checks via `python verify_schedule.py`.)*
 
-### 1. Data Loading (Left Panel)
-The system requires three CSV files to run. You can manually select them or use the presets:
--   **Load Full Dataset:** Loads the main `courses_full.csv`, `enrollment_full.csv`, and `rooms_full.csv` (Recommended for real tests).
--   **Load Reduced Dataset:** Loads smaller versions for quick testing.
+---
 
-### 2. Simulation Configuration
--   **Semester:** Select `1` or `2`.
--   **Time Limit:** Maximum time (in seconds) the solver is allowed to run (Default: 300s or 600s).
--   **Gap Tolerance:** For MILP solvers, stops when the solution is within X% of the optimal (Default: 5.0%).
+## Quick Start
 
-### 3. Select Strategy & Solver
-The system offers a **2 Strategies × 3 Solvers** matrix.
+Requires **Python 3.10+**.
 
-**Strategies:**
--   **Sequential (Program-by-Program):** (Recommended)
-    -   Schedules one program at a time (e.g., IT first, then IS).
-    -   **Faster** and more robust.
-    -   Reserves fair slots for later programs.
--   **Global (All-at-Once):**
-    -   Attempts to schedule everything simultaneously.
-    -   Finds the theoretically global optimum but is much harder to solve.
+```bash
+pip install -r requirements.txt
+```
 
-**Solvers:**
--   **OR_TOOLS_CP_SAT:** (Best Overall) Google's Constraint Programming solver. Extremely fast and effective.
--   **HiGHS_CMD:** High-performance open-source MILP solver.
--   **PULP_CBC_CMD:** Default MILP solver (slower, but reliable).
+### Launch the GUI
+```bash
+python scheduler_gui_v3.py
+```
 
-### 4. Running the Scheduler
-1.  Click **"🔍 Check Feasibility"** first.
-    -   This verifies if you have enough rooms for the required classes.
-    -   Check the "Utilization" percentages in the log.
-2.  Click **"▶ Run Simulation"**.
-    -   The log on the right will show progress.
-    -   **Note:** If using "Sequential" strategy, you will see it solving "Program: IT" then "Program: IS".
+### Verify Generated Schedules (Zero Overlaps)
+```bash
+python verify_schedule.py
+```
 
-### 5. Viewing Results
--   **Logs Tab:** Shows detailed solve statistics and utilization reports.
--   **Visualizer Tab:** (If available) Shows a grid view of the generated schedule.
--   **Output Files:**
-    -   Schedules are saved in the `schedules/` folder (folder name includes timestamp and settings).
-    -   Look for `combined_schedule.csv` and `room_utilization.csv` inside that folder.
+### Check Available Solvers
+```bash
+python check_solvers.py
+```
 
-## ❓ Troubleshooting
+---
 
--   **"PuLP: cannot execute highs.exe":**
-    -   Ensure `highspy` is installed: `pip install highspy`
-    -   The system handles this automatically now, but you may see a warning.
-    -   Or switch to **OR_TOOLS_CP_SAT** or **PULP_CBC_CMD**.
+## Project Structure
 
--   **Infeasible Solution / Constraints Error:**
-    -   Run "Check Feasibility". If Demand > Supply, you need more rooms or fewer courses.
-    -   Try increasing the **Time Limit**.
+| Path | Description |
+|---|---|
+| `scheduler_gui_v3.py` | Main desktop GUI (data loading, solver selection, progress, export) |
+| `scheduler.py` | Core MILP/scheduling formulation (PuLP CBC / HiGHS) |
+| `scheduler_ortools.py` | Google OR-Tools CP-SAT implementation |
+| `scheduler_pbp.py` | Program-based / phased scheduling variant |
+| `scheduler_program_sequential.py` | Sequential program-by-program solver strategy |
+| `scheduler_large_dataset.py` | Large-dataset runner helpers |
+| `verify_schedule.py` | Standard-library checker for room & block-section time overlaps |
+| `check_feasibility.py` / `check_solvers.py` | Dataset feasibility and solver availability checks |
+| `generate_paper_figures.py` | Reproduces the benchmark charts |
+| `results/` | Committed 1st-semester solver outputs (`_schedule_ALL.csv` + per-block CSVs) |
+| `docs/` | Guides (`QUICKSTART.md`, `GUI_GUIDE.md`, `JSON_SUPPORT.md`, `ELECTIVES_GUIDE.md`) and benchmark figures |
+| `paper/` | Project PDF and LaTeX draft sources |
+| `debug tools/` | Helper diagnostics and dataset prep scripts |
+| `inputsample/` | Sample CSV inputs |
+| `legacy/` | Superseded GUI versions (`v1`, `v2`) kept for reference |
