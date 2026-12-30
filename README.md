@@ -2,6 +2,8 @@
 
 A Python classroom scheduling optimizer comparing **OR-Tools CP-SAT**, **HiGHS**, and **PuLP CBC** across a real university IT/IS dataset (18 blocks, 50 courses), complete with a Tkinter GUI (`scheduler_gui_v3.py`), CSV/Excel schedule exports, and a conflict-verification script.
 
+[Read the paper (PDF)](paper/optimizing-classroom-space-allocation-mazo-quierra.pdf) by Kenji U. Mazo and Janero Marco M. Quierra.
+
 ---
 
 ## Solver Benchmarks
